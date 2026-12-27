@@ -1,0 +1,35 @@
+services:
+  model:                 # llama.cpp: a small image with an OpenAI-compatible API
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ['-hf', 'Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M', '--host', '0.0.0.0',
+              '--port', '8080', '-c', '4096', '--parallel', '2']
+    environment: { LLAMA_CACHE: /models }
+    volumes: ['models:/models']   # the model (about 490 MB) is downloaded once
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes: ['redisdata:/data']
+  gateway:
+    build: .
+    ports: ['127.0.0.1:8080:8080']
+    environment:
+      REDIS_URL: redis://redis:6379
+      MODEL_URL: http://model:8080
+      MODEL_NAME: qwen2.5-0.5b
+      SERVER_COST_PER_HOUR: ${SERVER_COST_PER_HOUR:-0.05}
+    volumes: ['./teams.json:/app/teams.json:ro']
+    depends_on:
+      redis: { condition: service_started }
+      model: { condition: service_started }
+  prometheus:
+    image: prom/prometheus:latest
+    ports: ['127.0.0.1:9090:9090']
+    volumes: ['./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro']
+  grafana:
+    image: grafana/grafana:latest
+    ports: ['127.0.0.1:3001:3000']
+    environment: { GF_AUTH_ANONYMOUS_ENABLED: 'true', GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer }
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+volumes: { models: {}, redisdata: {} }

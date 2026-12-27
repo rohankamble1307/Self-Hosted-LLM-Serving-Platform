@@ -1,0 +1,17 @@
+{
+  "support": {
+    "key_sha256": "a9e99ff0e3a6317a4c201ed8e7f5dff708661b4f565315a7b6800f9d8d091d0c",
+    "requests_per_minute": 30,
+    "monthly_tokens": 200000
+  },
+  "marketing": {
+    "key_sha256": "166f95c5cd45515b971d5706eafcddb550de756192dac3ff0516fae5d879b7aa",
+    "requests_per_minute": 10,
+    "monthly_tokens": 50000
+  },
+  "tiny": {
+    "key_sha256": "daec07ac39e1ba95a03f7d1ffe76209eae308bcc51f18e97de9b7a44c0c88ebc",
+    "requests_per_minute": 3,
+    "monthly_tokens": 1000
+  }
+}
